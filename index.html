@@ -1,0 +1,1156 @@
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>书适 - 书法社交平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", "SimHei", sans-serif;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            padding-bottom: 90px;
+            font-size: 22px;
+            line-height: 1.6;
+        }
+
+        .page {
+            display: none;
+            padding: 25px;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .header {
+            font-size: 34px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+            padding: 25px 0;
+            color: #333;
+            border-bottom: 3px solid #f0f0f0;
+        }
+
+        .category-nav {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 25px;
+            padding: 15px 0;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        
+        .category-nav::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .category-item {
+            padding: 12px 22px;
+            font-size: 24px;
+            color: #555;
+            white-space: nowrap;
+            cursor: pointer;
+            border-radius: 35px;
+            margin: 0 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .category-item.active {
+            background-color: #e8f0fe;
+            color: #2c6ecb;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .works-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .work-card {
+            background-color: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            position: relative;
+            transition: transform 0.2s;
+        }
+        
+        .work-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .work-img {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+        }
+
+        .like-section {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            background-color: rgba(255,255,255,0.95);
+            padding: 10px 20px;
+            border-radius: 35px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .like-btn {
+            width: 38px;
+            height: 38px;
+            margin-right: 10px;
+            cursor: pointer;
+            color: #ccc;
+            font-size: 38px;
+        }
+
+        .like-btn.active {
+            color: #ff4d4f;
+        }
+
+        .like-count {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .work-info {
+            padding: 20px;
+        }
+        
+        .work-title {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .work-author {
+            font-size: 20px;
+            color: #666;
+            display: flex;
+            align-items: center;
+        }
+        
+        .author-avatar {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-right: 10px;
+            border: 2px solid #f0f0f0;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 25px 0 20px;
+            color: #333;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .course-list, .health-list {
+            display: flex;
+            overflow-x: auto;
+            gap: 20px;
+            padding-bottom: 20px;
+        }
+
+        .course-card, .health-card {
+            min-width: 240px;
+            background-color: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.1);
+        }
+
+        .course-img, .health-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+
+        .course-info, .health-info {
+            padding: 15px;
+        }
+
+        .course-title, .health-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .course-teacher {
+            font-size: 20px;
+            color: #666;
+        }
+
+        .competition-section {
+            margin: 25px 0;
+        }
+        
+        .competition-container {
+            background-color: #fff;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .competition-banner {
+            width: 100%;
+            height: 260px;
+            object-fit: cover;
+            cursor: pointer;
+        }
+        
+        .competition-info {
+            padding: 20px 25px;
+        }
+        
+        .competition-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        
+        .competition-details {
+            font-size: 22px;
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.7;
+        }
+        
+        .competition-deadline {
+            color: #ff4d4f;
+            font-weight: bold;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .join-button {
+            background-color: #3a7bd5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 35px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            height: 60px;
+            box-shadow: 0 4px 12px rgba(58, 123, 213, 0.3);
+        }
+
+        .ai-score-system {
+            background-color: #fff;
+            border-radius: 18px;
+            padding: 25px;
+            margin: 25px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .ai-score-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .ai-score-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .ai-preview-area {
+            width: 100%;
+            height: 280px;
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .ai-preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 20px;
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+        }
+        
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: #e8f4fd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: #3a7bd5;
+            box-shadow: 0 4px 15px rgba(58, 123, 213, 0.2);
+        }
+        
+        .ai-features {
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .ai-feature-item {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            font-size: 20px;
+        }
+        
+        .upload-score-btn {
+            background-color: #3a7bd5;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 35px;
+            font-size: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            height: 60px;
+            margin-top: 10px;
+            box-shadow: 0 4px 12px rgba(58, 123, 213, 0.3);
+        }
+
+        .tab-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 90px;
+            background-color: white;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 -3px 20px rgba(0,0,0,0.1);
+            padding: 0 15px;
+        }
+
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            font-size: 22px;
+            cursor: pointer;
+            width: 20%;
+            font-weight: 600;
+        }
+
+        .tab-item.active {
+            color: #3a7bd5;
+        }
+
+        .upload-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: #3a7bd5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 35px;
+            box-shadow: 0 6px 20px rgba(58, 123, 213, 0.4);
+            cursor: pointer;
+            position: relative;
+            z-index: 10;
+            font-size: 48px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 550px;
+            color: #666;
+        }
+
+        .empty-icon {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 25px;
+            opacity: 0.5;
+        }
+
+        .empty-state span {
+            font-size: 26px;
+            font-weight: 500;
+        }
+
+        .upload-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+        }
+
+        .upload-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+        }
+
+        .modal-title {
+            font-size: 30px;
+            font-weight: bold;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .upload-area {
+            border: 3px dashed #ccc;
+            border-radius: 15px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .upload-area:hover {
+            border-color: #3a7bd5;
+        }
+
+        .upload-icon {
+            font-size: 60px;
+            color: #3a7bd5;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            font-size: 24px;
+            color: #666;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .uploaded-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 10px;
+            display: none;
+        }
+
+        .uploaded-image.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 18px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 22px;
+            font-family: inherit;
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cancel-btn {
+            background-color: #f0f0f0;
+            color: #333;
+        }
+
+        .confirm-btn {
+            background-color: #3a7bd5;
+            color: white;
+        }
+
+        .score-result {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+        }
+
+        .score-result.active {
+            display: block;
+        }
+
+        .result-title {
+            font-size: 26px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .result-score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #3a7bd5;
+            margin: 20px 0;
+        }
+        
+        .result-score.high {
+            color: #28a745; /* 高分绿色 */
+        }
+        
+        .result-score.low {
+            color: #dc3545; /* 低分红色 */
+        }
+
+        .result-details {
+            text-align: left;
+            margin-top: 20px;
+            font-size: 20px;
+        }
+
+        .detail-item {
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-label {
+            font-weight: bold;
+        }
+
+        .rating-criteria {
+            margin-top: 20px;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+        
+        .criteria-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #3a7bd5;
+        }
+        
+        .criteria-item {
+            margin-bottom: 8px;
+        }
+        
+        /* 测试用的隐藏按钮 - 实际使用时可移除 */
+        .test-controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .test-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 18px;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .test-good {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .test-bad {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 首页 -->
+    <div id="home" class="page active">
+        <div class="header">书适</div>
+        
+        <!-- 分类导航 -->
+        <div class="category-nav">
+            <div class="category-item active">推荐</div>
+            <div class="category-item">发现</div>
+            <div class="category-item">关注</div>
+            <div class="category-item">同城</div>
+            <div class="category-item">热门</div>
+        </div>
+        
+        <div class="works-grid">
+            <!-- 作品1 - 楷书 -->
+            <div class="work-card">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/e4f66d709e46481781440091ada9b8af~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621904&amp;x-signature=Pb7%2Bbao1y9d1Ej10YoExqlejhOQ%3D" alt="楷书书法作品" class="work-img">
+                <div class="like-section">
+                    <div class="like-btn" data-id="1">❤</div>
+                    <span class="like-count" data-id="1">128</span>
+                </div>
+                <div class="work-info">
+                    <div class="work-title">楷书《兰亭序》节选</div>
+                    <div class="work-author">
+                        <img src="https://picsum.photos/id/64/100/100" alt="墨香书者的头像" class="author-avatar">
+                        墨香书者
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 作品2 - 行书 -->
+            <div class="work-card">
+                <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/f52423557dd14b6abc58a702e609ef56~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621813&amp;x-signature=9OJDgy2Ku8S%2BE5uVJX8bLWVeoQM%3D" alt="行书书法作品" class="work-img">
+                <div class="like-section">
+                    <div class="like-btn" data-id="2">❤</div>
+                    <span class="like-count" data-id="2">95</span>
+                </div>
+                <div class="work-info">
+                    <div class="work-title">行书创作练习</div>
+                    <div class="work-author">
+                        <img src="https://picsum.photos/id/65/100/100" alt="笔墨人生的头像" class="author-avatar">
+                        笔墨人生
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 作品3 - 隶书 -->
+            <div class="work-card">
+                <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/fbae802dbdfb41d9a943780d9305701b~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621836&amp;x-signature=gZsGPRNLBK7Czs3NJ%2BkttZ8PU5U%3D" alt="隶书书法作品" class="work-img">
+                <div class="like-section">
+                    <div class="like-btn" data-id="3">❤</div>
+                    <span class="like-count" data-id="3">210</span>
+                </div>
+                <div class="work-info">
+                    <div class="work-title">隶书《曹全碑》临摹</div>
+                    <div class="work-author">
+                        <img src="https://picsum.photos/id/66/100/100" alt="书道学徒的头像" class="author-avatar">
+                        书道学徒
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 作品4 - 篆书 -->
+            <div class="work-card">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/a1d8d06b710e4561b82c08bd1a1efd46~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621857&amp;x-signature=fIKe8lgBW7t1qBxhELu8nggbXgc%3D" alt="篆书书法作品" class="work-img">
+                <div class="like-section">
+                    <div class="like-btn" data-id="4">❤</div>
+                    <span class="like-count" data-id="4">76</span>
+                </div>
+                <div class="work-info">
+                    <div class="work-title">篆书入门练习</div>
+                    <div class="work-author">
+                        <img src="https://picsum.photos/id/67/100/100" alt="砚边客的头像" class="author-avatar">
+                        砚边客
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 探索页面 -->
+    <div id="explore" class="page">
+        <div class="header">探索</div>
+        
+        <!-- 线上比赛 -->
+        <div class="section-title">线上比赛</div>
+        <div class="competition-container">
+            <img src="https://p9-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/8d4773e033604c30affefdb3bb8846e2~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621940&amp;x-signature=MSDL0FYsV6PJepwIkU51qbaK37o%3D" alt="中秋书法大赛宣传图" class="competition-banner" id="competitionBanner">
+            <div class="competition-info">
+                <div class="competition-title">2023中秋全国书法大赛</div>
+                <div class="competition-details">
+                    本次大赛以"团圆中秋，笔墨传情"为主题，欢迎各位书法爱好者踊跃参与，展现中华传统文化魅力。
+                </div>
+                <div class="competition-deadline">报名截止：2023年9月25日</div>
+                <button class="join-button" id="joinCompetition">立即报名参赛</button>
+            </div>
+        </div>
+        
+        <!-- AI评分系统 -->
+        <div class="section-title">AI书法评分系统</div>
+        <div class="ai-score-system">
+            <div class="ai-score-title">智能评价您的书法作品</div>
+            <div class="ai-score-content">
+                <div class="ai-preview-area">
+                    <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/d3078b33ebde463d9468ed056668938c~tplv-a9rns2rl98-image.image?rk3s=8e244e95&amp;rrcfp=2609e108&amp;x-expires=1754621959&amp;x-signature=dyQWEOeEQtg62pFW8ijAvH8%2BcE0%3D" alt="书法作品示例" class="ai-preview-img">
+                </div>
+                
+                <div class="score-display">
+                    <div class="score-circle">92分</div>
+                </div>
+                
+                <!-- 简易评分参考指标 -->
+                <div class="rating-criteria">
+                    <div class="criteria-title">评分参考标准：</div>
+                    <div class="criteria-item">• 笔画规范度（30%）：笔画是否符合书法规范</div>
+                    <div class="criteria-item">• 结构匀称度（30%）：字体结构是否匀称</div>
+                    <div class="criteria-item">• 整体布局（20%）：整体排版是否美观</div>
+                    <div class="criteria-item">• 风格表现力（20%）：是否有个人风格和表现力</div>
+                </div>
+                
+                <button class="upload-score-btn" id="uploadScoreBtn">上传作品评分</button>
+            </div>
+        </div>
+        
+        <!-- 书法课程 -->
+        <div class="section-title">书法课程</div>
+        <div class="course-list">
+            <div class="course-card">
+                <img src="https://picsum.photos/id/20/600/400" alt="楷书基础课程" class="course-img">
+                <div class="course-info">
+                    <div class="course-title">楷书基础笔画</div>
+                    <div class="course-teacher">李老师 · 12课时</div>
+                </div>
+            </div>
+            <div class="course-card">
+                <img src="https://picsum.photos/id/24/600/400" alt="行书入门课程" class="course-img">
+                <div class="course-info">
+                    <div class="course-title">行书入门技巧</div>
+                    <div class="course-teacher">王老师 · 8课时</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 习字养生 -->
+        <div class="section-title">习字养生</div>
+        <div class="health-list">
+            <div class="health-card">
+                <img src="https://picsum.photos/id/180/600/400" alt="冥想练字方法" class="health-img">
+                <div class="health-info">
+                    <div class="health-title">冥想练字法</div>
+                </div>
+            </div>
+            <div class="health-card">
+                <img src="https://picsum.photos/id/184/600/400" alt="书写舒缓操" class="health-img">
+                <div class="health-info">
+                    <div class="health-title">书写舒缓操</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 消息页面 -->
+    <div id="message" class="page">
+        <div class="header">消息</div>
+        <div class="empty-state">
+            <img src="https://picsum.photos/id/160/200/200" alt="信封图标" class="empty-icon">
+            <span>暂无新消息</span>
+        </div>
+    </div>
+
+    <!-- 我的页面 -->
+    <div id="my" class="page">
+        <div class="header">我的</div>
+        <div class="empty-state">
+            <img src="https://picsum.photos/id/1005/200/200" alt="用户头像图标" class="empty-icon">
+            <span>请登录查看个人信息</span>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <div class="tab-bar">
+        <div class="tab-item active" data-page="home">
+            <span>首页</span>
+        </div>
+        <div class="tab-item" data-page="explore">
+            <span>探索</span>
+        </div>
+        <div class="upload-btn" id="uploadBtn">+</div>
+        <div class="tab-item" data-page="message">
+            <span>消息</span>
+        </div>
+        <div class="tab-item" data-page="my">
+            <span>我的</span>
+        </div>
+    </div>
+
+    <!-- 上传作品弹窗 -->
+    <div class="upload-modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-title">上传书法作品</div>
+            
+            <!-- 上传区域 -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon" id="uploadIcon">📷</div>
+                <div class="upload-text" id="uploadText">点击或拖动图片到这里</div>
+                <img src="" alt="上传的书法作品" class="uploaded-image" id="uploadedImage">
+                <input type="file" class="file-input" id="fileInput" accept="image/*">
+            </div>
+            
+            <!-- 书法类型选择 -->
+            <div class="form-group">
+                <label class="form-label">书法类型</label>
+                <input type="text" class="form-input" id="workType" placeholder="例如：楷书、行书、隶书等">
+            </div>
+            
+            <!-- 测试用按钮 - 方便演示不同评分结果 -->
+            <div class="test-controls">
+                <button class="test-btn test-good" id="testGoodBtn">模拟优秀作品</button>
+                <button class="test-btn test-bad" id="testBadBtn">模拟基础薄弱作品</button>
+            </div>
+            
+            <!-- 评分结果区域 -->
+            <div class="score-result" id="scoreResult">
+                <div class="result-title">AI评分结果</div>
+                <div class="result-score" id="resultScore">--分</div>
+                <div class="result-details">
+                    <div class="detail-item">
+                        <span class="detail-label">笔画规范度（30%）：</span>
+                        <span id="strokeScore">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">结构匀称度（30%）：</span>
+                        <span id="structureScore">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">整体布局（20%）：</span>
+                        <span id="compositionScore">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">风格表现力（20%）：</span>
+                        <span id="styleScore">--</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-label">综合评价：</span>
+                        <span id="comment">请上传作品进行评分</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 操作按钮 -->
+            <div class="modal-buttons">
+                <button class="modal-btn cancel-btn" id="cancelUpload">取消</button>
+                <button class="modal-btn confirm-btn" id="confirmUpload">确认上传并评分</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面切换功能
+        const tabItems = document.querySelectorAll('.tab-item');
+        const pages = document.querySelectorAll('.page');
+        
+        tabItems.forEach(item => {
+            item.addEventListener('click', () => {
+                tabItems.forEach(i => i.classList.remove('active'));
+                pages.forEach(p => p.classList.remove('active'));
+                
+                item.classList.add('active');
+                const pageId = item.getAttribute('data-page');
+                document.getElementById(pageId).classList.add('active');
+            });
+        });
+        
+        // 分类导航切换
+        const categoryItems = document.querySelectorAll('.category-item');
+        categoryItems.forEach(item => {
+            item.addEventListener('click', () => {
+                categoryItems.forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+        
+        // 点赞功能
+        const likeBtns = document.querySelectorAll('.like-btn');
+        
+        likeBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const workId = btn.getAttribute('data-id');
+                const countElem = document.querySelector(`.like-count[data-id="${workId}"]`);
+                let count = parseInt(countElem.textContent);
+                
+                if (btn.classList.contains('active')) {
+                    btn.classList.remove('active');
+                    countElem.textContent = count - 1;
+                } else {
+                    btn.classList.add('active');
+                    countElem.textContent = count + 1;
+                }
+            });
+        });
+        
+        // 上传功能实现
+        const uploadBtn = document.getElementById('uploadBtn');
+        const uploadScoreBtn = document.getElementById('uploadScoreBtn');
+        const uploadModal = document.getElementById('uploadModal');
+        const cancelUpload = document.getElementById('cancelUpload');
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const uploadedImage = document.getElementById('uploadedImage');
+        const uploadIcon = document.getElementById('uploadIcon');
+        const uploadText = document.getElementById('uploadText');
+        const confirmUpload = document.getElementById('confirmUpload');
+        const workType = document.getElementById('workType');
+        const scoreResult = document.getElementById('scoreResult');
+        const testGoodBtn = document.getElementById('testGoodBtn');
+        const testBadBtn = document.getElementById('testBadBtn');
+        
+        // 评分结果元素
+        const resultScore = document.getElementById('resultScore');
+        const strokeScore = document.getElementById('strokeScore');
+        const structureScore = document.getElementById('structureScore');
+        const compositionScore = document.getElementById('compositionScore');
+        const styleScore = document.getElementById('styleScore');
+        const comment = document.getElementById('comment');
+        
+        // 打开上传弹窗
+        function openUploadModal() {
+            uploadModal.classList.add('active');
+            resetUploadForm();
+        }
+        
+        // 关闭上传弹窗
+        function closeUploadModal() {
+            uploadModal.classList.remove('active');
+        }
+        
+        // 重置上传表单
+        function resetUploadForm() {
+            fileInput.value = '';
+            uploadedImage.src = '';
+            uploadedImage.classList.remove('active');
+            uploadIcon.style.display = 'block';
+            uploadText.style.display = 'block';
+            workType.value = '';
+            scoreResult.classList.remove('active');
+            resultScore.className = 'result-score'; // 重置分数颜色
+        }
+        
+        // 点击上传按钮打开弹窗
+        uploadBtn.addEventListener('click', openUploadModal);
+        uploadScoreBtn.addEventListener('click', openUploadModal);
+        
+        // 取消上传
+        cancelUpload.addEventListener('click', closeUploadModal);
+        
+        // 点击上传区域触发文件选择
+        uploadArea.addEventListener('click', () => {
+            if (!uploadedImage.classList.contains('active')) {
+                fileInput.click();
+            }
+        });
+        
+        // 处理文件选择
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                previewImage(file);
+            }
+        });
+        
+        // 拖放功能
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#3a7bd5';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.borderColor = '#ccc';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.borderColor = '#ccc';
+            
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                previewImage(file);
+            } else {
+                alert('请上传图片文件');
+            }
+        });
+        
+        // 预览图片
+        function previewImage(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                uploadedImage.src = e.target.result;
+                uploadedImage.classList.add('active');
+                
+                // 隐藏上传提示
+                uploadIcon.style.display = 'none';
+                uploadText.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // 生成评分结果 - 新增参数isGoodWork控制评分高低
+        function generateScore(isGoodWork) {
+            let stroke, structure, composition, style;
+            
+            // 根据作品质量生成不同范围的分数
+            if (isGoodWork) {
+                // 优秀作品分数范围 (85-95)
+                stroke = Math.floor(Math.random() * 11) + 85;    // 笔画规范度（30%）
+                structure = Math.floor(Math.random() * 11) + 85; // 结构匀称度（30%）
+                composition = Math.floor(Math.random() * 11) + 85; // 整体布局（20%）
+                style = Math.floor(Math.random() * 11) + 80;     // 风格表现力（20%）
+            } else {
+                // 基础薄弱作品分数范围 (50-70)
+                stroke = Math.floor(Math.random() * 21) + 50;    // 笔画规范度（30%）
+                structure = Math.floor(Math.random() * 21) + 50; // 结构匀称度（30%）
+                composition = Math.floor(Math.random() * 21) + 50; // 整体布局（20%）
+                style = Math.floor(Math.random() * 21) + 50;     // 风格表现力（20%）
+            }
+            
+            // 计算总分（按权重计算）
+            const overall = Math.round(
+                stroke * 0.3 + 
+                structure * 0.3 + 
+                composition * 0.2 + 
+                style * 0.2
+            );
+            
+            // 设置评分结果和颜色
+            resultScore.textContent = `${overall}分`;
+            resultScore.className = `result-score ${isGoodWork ? 'high' : 'low'}`;
+            
+            // 设置各维度评分
+            strokeScore.textContent = `${stroke}分 - ${getEvaluation(stroke)}`;
+            structureScore.textContent = `${structure}分 - ${getEvaluation(structure)}`;
+            compositionScore.textContent = `${composition}分 - ${getEvaluation(composition)}`;
+            styleScore.textContent = `${style}分 - ${getEvaluation(style)}`;
+            
+            // 生成对应质量的评语
+            let comments = [];
+            if (isGoodWork) {
+                comments.push("作品整体表现优秀，符合书法基本规范");
+                comments.push("笔画流畅有力，结构匀称，布局合理");
+                comments.push("具有较好的艺术表现力和个人风格");
+                comments.push("继续保持，有望成为精品之作");
+            } else {
+                comments.push("作品基础较为薄弱，需加强基本功练习");
+                comments.push("笔画规范性不足，结构不够稳定");
+                comments.push("整体布局需要改进，建议先从临摹经典开始");
+                comments.push("多观察优秀作品的笔画和结构特点");
+            }
+            
+            comment.textContent = comments.join("。");
+            
+            // 显示评分结果
+            scoreResult.classList.add('active');
+        }
+        
+        // 根据分数获取评价
+        function getEvaluation(score) {
+            if (score >= 90) return "优秀";
+            if (score >= 80) return "良好";
+            if (score >= 70) return "中等";
+            if (score >= 60) return "及格";
+            return "需努力";
+        }
+        
+        // 确认上传并评分 - 简单判断规则
+        confirmUpload.addEventListener('click', () => {
+            // 简单验证
+            if (!uploadedImage.classList.contains('active')) {
+                alert('请选择要上传的图片');
+                return;
+            }
+            
+            // 这里使用一个简单的判断规则：
+            // 实际应用中可以替换为真实的图像识别逻辑
+            // 这里我们通过随机方式模拟，实际应用中应根据真实分析结果
+            const isGoodWork = Math.random() > 0.3; // 30%概率为差作品，70%为好作品
+            
+            // 模拟上传和评分过程
+            alert('正在上传作品并进行AI评分，请稍候...');
+            
+            // 模拟网络延迟
+            setTimeout(() => {
+                generateScore(isGoodWork);
+            }, 1500);
+        });
+        
+        // 测试按钮 - 方便演示
+        testGoodBtn.addEventListener('click', () => {
+            generateScore(true); // 生成高分
+        });
+        
+        testBadBtn.addEventListener('click', () => {
+            generateScore(false); // 生成低分
+        });
+        
+        // 比赛相关交互
+        document.getElementById('competitionBanner').addEventListener('click', () => {
+            showCompetitionDetails();
+        });
+        
+        document.getElementById('joinCompetition').addEventListener('click', () => {
+            showCompetitionDetails();
+        });
+        
+        function showCompetitionDetails() {
+            alert('2023中秋全国书法大赛详情：\n\n主题：团圆中秋，笔墨传情\n\n参赛类别：楷书、行书、草书、隶书、篆书\n\n报名时间：即日起至2023年9月25日\n\n评选方式：网络投票+专家评审\n\n奖项设置：\n- 金奖3名：价值2000元书法套装\n- 银奖5名：价值1000元书法工具\n- 铜奖10名：价值500元文房四宝\n\n所有参赛者均可获得电子证书');
+        }
+    </script>
+</body>
+</html>
+    
